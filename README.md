@@ -42,16 +42,52 @@ The test harness builds a small "diamond" graph — four waypoints (A, B, C, D) 
 
 ## Building and running
 
+Console tests only:
+
 ```bash
 clang++ -std=c++17 Main.cpp -o Main
 ./Main
 ```
 
+Everything, including the 3D visualizer (needs GLFW and GLM: `brew install glfw glm`):
+
+```bash
+cmake -S . -B build
+cmake --build build
+./build/FlightPathTests   # console test harness
+./build/FlightPathViz     # OpenGL visualizer
+```
+
+## 3D visualizer (OpenGL)
+
+`visualizer/` contains an OpenGL 3.3 renderer (GLFW + bundled GLAD + GLM). It builds a demo network (Atlanta to Charlotte with en-route fixes and one restricted leg), runs `findPath` on it, and animates an aircraft along the result: takeoff roll, liftoff, climb, banked turns through the waypoints, descent, final approach, touchdown and rollout.
+
+- **Green** legs and markers: the route A* chose. **Red dashed**: forbidden edges. **Grey**: unused legs. **Cyan**: airports.
+- **Yellow** line and curtain: the smoothed flight trajectory (centripetal Catmull-Rom through the route), with the flown part in white.
+- Altitude is drawn 5× exaggerated so cruise altitude is visible over a ~370 km route. Live phase, altitude, speed and heading are shown in the window title.
+
+| Control | Action |
+|---|---|
+| Left-drag / scroll | Orbit / zoom |
+| `C` | Toggle follow camera / overview |
+| `Space` | Pause |
+| `R` | Restart the flight |
+| `+` / `-` | Speed up / slow down |
+
+`FlightPathViz --capture frame.ppm --at-km 3 [--overview]` renders one frame at that point of the flight to an image file and exits.
+
+| File | Purpose |
+|---|---|
+| `visualizer/Visualizer.cpp` | Demo graph, A* call, window/camera/input, render loop |
+| `visualizer/FlightTrajectory.h` | Turns the waypoint route into a smooth trajectory with speed and bank profiles |
+| `visualizer/MeshBuilder.h` | GPU mesh wrapper plus procedural airplane and marker geometry |
+| `visualizer/Shader.h` | Shader program wrapper |
+| `CostModel.h` | Fuel/time estimates, shared by the tests and the visualizer |
+
 ## What's next
 
 This project currently runs as a console application with simplified physics. Natural next steps:
 
-- **3D visualization** — render the waypoint graph, computed routes, and forbidden zones using OpenGL, with an animated aircraft model following the computed path
 - **A GUI layer** — likely Dear ImGui layered on top of the OpenGL render loop, for interactively selecting start/end points and viewing route comparisons
 - **More realistic physics** — incorporating the standard atmosphere model (air density as a function of altitude) into the fuel cost calculation, rather than a flat threshold-based discount
 - **Learned cost/heuristic functions** — rather than hardcoded formulas, a model trained on real flight data (distance, altitude, aircraft type → actual fuel burned) could provide more realistic edge costs

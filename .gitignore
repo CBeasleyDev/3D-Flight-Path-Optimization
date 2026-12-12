@@ -1,3 +1,5 @@
 Main
    *.o
    *.out
+build/
+.DS_Store
