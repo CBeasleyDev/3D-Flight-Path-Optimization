@@ -86,7 +86,7 @@ cmake --build build
 
 ## What's next
 
-This project currently runs as a console application with simplified physics. Natural next steps:
+This project currently runs as a console test harness plus an OpenGL 3D visualizer, with simplified physics. Natural next steps:
 
 - **A GUI layer** — likely Dear ImGui layered on top of the OpenGL render loop, for interactively selecting start/end points and viewing route comparisons
 - **More realistic physics** — incorporating the standard atmosphere model (air density as a function of altitude) into the fuel cost calculation, rather than a flat threshold-based discount
